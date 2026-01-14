@@ -1,0 +1,10 @@
+User_Id,Place_Id,Place_Name,Place_Ratings
+1,101,Place A,4.5
+1,102,Place B,5.0
+2,101,Place A,3.5
+2,103,Place C,4.0
+3,102,Place B,4.0
+3,104,Place D,2.5
+4,103,Place C,5.0
+4,101,Place A,4.0
+5,104,Place D,3.0
