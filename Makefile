@@ -1,0 +1,21 @@
+install:
+	pip install -r requirements.txt
+
+train-vision:
+	python -m src.pipelines.train_vision
+
+train-recommender:
+	python -m src.pipelines.train_recommender
+
+serve:
+	uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+
+ui:
+	streamlit run src/app.py
+
+test:
+	export PYTHONPATH=$PYTHONPATH:$$(pwd) && pytest tests/
+
+clean:
+	find . -type d -name "__pycache__" -exec rm -rf {} +
+	find . -type f -name "*.pyc" -delete

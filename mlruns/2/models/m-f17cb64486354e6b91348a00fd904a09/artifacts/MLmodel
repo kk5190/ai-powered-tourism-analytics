@@ -1,0 +1,20 @@
+artifact_path: /Users/krishna/workspace/ai-powered-tourism-analytics/mlruns/2/models/m-f17cb64486354e6b91348a00fd904a09/artifacts
+flavors:
+  keras:
+    data: data
+    keras_backend: tensorflow
+    keras_version: 3.12.0
+    save_exported_model: false
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.keras
+    python_version: 3.10.14
+mlflow_version: 3.8.1
+model_id: m-f17cb64486354e6b91348a00fd904a09
+model_size_bytes: 32917779
+model_uuid: m-f17cb64486354e6b91348a00fd904a09
+prompts: null
+run_id: 17c582eb7de8439ea9f5ec94821d98d8
+utc_time_created: '2026-01-24 19:00:46.534496'
