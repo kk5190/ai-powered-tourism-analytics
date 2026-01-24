@@ -3,7 +3,7 @@ from tensorflow.keras.applications import EfficientNetB0
 from tensorflow.keras.models import Model
 from tensorflow.keras.layers import Dense, GlobalAveragePooling2D, Dropout, Input
 from tensorflow.keras import layers
-from src.config import IMG_SIZE
+from src.config import IMG_SIZE, LEARNING_RATE, DROPOUT_RATE
 
 class HeritageClassifier:
     def __init__(self, num_classes):
@@ -28,13 +28,6 @@ class HeritageClassifier:
         # Apply augmentation
         x = self.augmentation_model(inputs)
         
-        # EfficientNet expects inputs in [0, 255] range if using include_top=False with imagenet weights?
-        # Actually EfficientNetB0 includes preprocessing in the model itself usually, strictly speaking 
-        # tf.keras.applications.efficientnet.preprocess_input does nothing but pass through 
-        # if using the weights='imagenet'. 
-        # However, for safety/clarity we rely on the backbone's internal handling or explicit passing.
-        # But wait, Keras EfficientNet expects [0-255].
-        
         base_model = EfficientNetB0(
             weights='imagenet', 
             include_top=False, 
@@ -47,13 +40,13 @@ class HeritageClassifier:
         x = base_model.output
         x = GlobalAveragePooling2D()(x)
         x = Dense(1024, activation='relu')(x)
-        x = Dropout(0.5)(x)
+        x = Dropout(DROPOUT_RATE)(x)
         output = Dense(self.num_classes, activation='softmax')(x)
         
         model = Model(inputs=inputs, outputs=output)
         
         model.compile(
-            optimizer=tf.keras.optimizers.Adam(learning_rate=0.001),
+            optimizer=tf.keras.optimizers.Adam(learning_rate=LEARNING_RATE),
             loss='categorical_crossentropy',
             metrics=['accuracy', tf.keras.metrics.Precision(), tf.keras.metrics.Recall()]
         )

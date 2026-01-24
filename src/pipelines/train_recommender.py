@@ -2,6 +2,7 @@ import mlflow
 import time
 from src.data.recommender_loader import RecommenderDataLoader
 from src.models.tourism_recommender import TourismRecommender
+from src.data.validator import DataValidator
 from src.config import RECOMMENDER_MODEL_PATH
 
 def main():
@@ -11,7 +12,19 @@ def main():
     with mlflow.start_run():
         # Load Data
         loader = RecommenderDataLoader()
-        interaction_matrix = loader.get_interaction_matrix()
+        ratings, users, places = loader.load_data()
+        
+        # --- DATA VALIDATION (New Step) ---
+        validator = DataValidator()
+        validator.validate_recommender_data(ratings, users, places)
+        # ----------------------------------
+        
+        # Create Matrix after validation/cleaning
+        interaction_matrix = ratings.pivot_table(
+            index="User_Id", 
+            columns="Place_Id", 
+            values="Place_Ratings"
+        ).fillna(0)
         
         n_users, n_items = interaction_matrix.shape
         mlflow.log_param("n_users", n_users)

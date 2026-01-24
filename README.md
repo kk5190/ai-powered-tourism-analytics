@@ -11,6 +11,7 @@ This project solves two critical tourism challenges:
     - **Experiment Tracking**: All runs logged to MLflow.
     - **Model Registry**: Version control for model artifacts.
     - **Tracing**: Detailed latency breakdown for API requests.
+    - **Data Quality**: Automated schema & null checks before training.
 - **Frontend Demo**: Interactive **Streamlit** UI.
 - **Optimized for M1/M2**: Built with `tensorflow-metal` for Apple Silicon acceleration.
 
