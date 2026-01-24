@@ -1,6 +1,14 @@
 install:
 	pip install -r requirements.txt
 
+lint:
+	ruff check .
+	ruff format --check .
+
+format:
+	ruff format .
+	ruff check --fix .
+
 train-vision:
 	python -m src.pipelines.train_vision
 
