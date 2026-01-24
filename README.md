@@ -2,34 +2,42 @@
 
 ## Overview
 This project solves two critical tourism challenges:
-1.  **Heritage Structure Classification**: Automatically classifying historical monuments using Deep Learning (Computer Vision).
-2.  **Tourism Recommendation System**: Personalized destination suggestions using Collaborative Filtering.
+1.  **Heritage Structure Classification**: Automatically classifying historical monuments using **EfficientNetB0** (Deep Learning).
+2.  **Tourism Recommendation System**: Personalized destination suggestions using Collaborative Filtering & FAISS.
+
+## Key Features (Enterprise Grade)
+- **Decoupled Architecture**: API Logic is separated from Model Serving for scalability.
+- **MLOps Integration**:
+    - **Experiment Tracking**: All runs logged to MLflow.
+    - **Model Registry**: Version control for model artifacts.
+    - **Tracing**: Detailed latency breakdown for API requests.
+- **Frontend Demo**: Interactive **Streamlit** UI.
+- **Optimized for M1/M2**: Built with `tensorflow-metal` for Apple Silicon acceleration.
 
 ## Architecture
 
-The project is structured as a modular Python package with clearly defined layers:
-
 ```
 .
+├── .github/workflows/  # CI/CD
 ├── data/               # Data management
-│   ├── raw/            # Raw datasets (User provided)
-│   └── processed/      # Transformations
 ├── docs/               # Documentation
+├── mlruns/             # MLflow Tracking Store
 ├── models/             # Serialized model artifacts
-├── notebooks/          # Exploratory analysis
 ├── src/                # Application source code
-│   ├── api/            # FastAPI service
+│   ├── api/            # FastAPI service (Backend)
+│   ├── app.py          # Streamlit App (Frontend)
 │   ├── data/           # Data loaders & generators
-│   ├── models/         # Model definitions (VGG16, Item-Item CF)
-│   └── pipelines/      # Training workflows
+│   ├── models/         # EfficientNetB0 & FAISS implementations
+│   └── pipelines/      # MLflow-enabled Training scripts
+├── Makefile            # Automation commands
 └── tests/              # Unit tests
 ```
 
 ## Setup & Installation
 
 ### Prerequisites
-- Python 3.9+
-- Docker (optional)
+- Python 3.10
+- Mac M1/M2 (Recommended for this configuration)
 
 ### 1. Installation
 
@@ -38,57 +46,53 @@ The project is structured as a modular Python package with clearly defined layer
 git clone git@github.com:kk5190/ai-powered-tourism-analytics.git
 cd ai-powered-tourism-analytics
 
-# Install dependencies
+# Install dependencies (Optimized for Mac M1)
 make install
 ```
 
-### 2. Data Setup
+### 2. Training Models
 
-**IMPORTANT**: You must populate the `data/raw/` directory with your datasets.
-
-- **Vision Data**: Place image folders in `data/raw/vision/`.
-  Structure: `data/raw/vision/<class_name>/<image>.jpg`
-- **Recommender Data**: Place CSV/Excel files in `data/raw/recommender/`.
-  Scanning for: `tourism_rating.csv`, `user.csv`, `tourism_with_id.xlsx`
-
-*Note: If data is missing, the system will automatically generate mock data for demonstration purposes.*
-
-### 3. Training Models
-
-Run the training pipelines to train models and generate artifacts in `models/`.
+Run the training pipelines. This automatically logs experiments to MLflow.
 
 ```bash
-# Train Computer Vision Model
+# Train Computer Vision Model (EfficientNetB0)
 make train-vision
 
 # Train Recommender System
 make train-recommender
 ```
 
-### 4. Running the API
+### 3. Running the Application
 
-Start the FastAPI server to serve predictions.
+This project runs as a decoupled system. You need to run 3 separate components:
 
+**Terminal 1: Model Server** (Hosts the deep learning model)
+```bash
+make serve-model
+```
+
+**Terminal 2: API Backend** (FastAPI)
 ```bash
 make serve
 ```
 
-The API will be available at `http://localhost:8000`.
-- **Docs**: `http://localhost:8000/docs`
+**Terminal 3: Frontend UI** (Streamlit)
+```bash
+make ui
+```
 
-## Usage
+### 4. Experiment Tracking (MLOps)
 
-### Heritage Classification Endpoint
-`POST /predict/classify`
-- **Input**: Image file (JPG/PNG)
-- **Output**: JSON with predicted class and confidence.
+To view training runs, models, and latency traces:
 
-### Recommendation Endpoint
-`POST /predict/recommend`
-- **Input**: JSON `{"place_name": "Monumen Nasional", "top_n": 5}`
-- **Output**: List of recommended places.
+```bash
+mlflow ui
+```
+Open `http://localhost:5000`.
+
+## API Docs
+- **Swagger UI**: `http://localhost:8000/docs`
+- **ReDocs**: `http://localhost:8000/redoc`
 
 ## Development
-
 - **Run Tests**: `make test`
-- **Docker Build**: `docker build -t tourism-ai .`
