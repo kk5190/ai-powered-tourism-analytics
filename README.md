@@ -1,7 +1,7 @@
 # AI-Powered Tourism Analytics & Heritage Preservation
 
 ## Overview
-This project transforms a legacy notebook-based solution into an enterprise-grade Machine Learning system. It solves two critical tourism challenges:
+This project solves two critical tourism challenges:
 1.  **Heritage Structure Classification**: Automatically classifying historical monuments using Deep Learning (Computer Vision).
 2.  **Tourism Recommendation System**: Personalized destination suggestions using Collaborative Filtering.
 
@@ -35,7 +35,7 @@ The project is structured as a modular Python package with clearly defined layer
 
 ```bash
 # Clone the repository
-git clone <repo-url>
+git clone git@github.com:kk5190/ai-powered-tourism-analytics.git
 cd ai-powered-tourism-analytics
 
 # Install dependencies

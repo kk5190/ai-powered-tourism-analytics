@@ -57,8 +57,15 @@ env.bak/
 venv.bak/
 
 # Models
-models/*.h5
-models/*.keras
+*.h5
+*.pkl
+*.pb
+
+# MLflow
+mlruns/
+mlflow.db
+*.db
+*.keras
 models/*.tflite
 models/*.pkl
 
