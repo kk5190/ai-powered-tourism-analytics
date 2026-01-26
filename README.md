@@ -45,7 +45,7 @@ The system follows a standard Tiered Architecture pattern, fully orchestrated vi
 graph TD
     User[(User Interaction)] --> NextJS[Next.js Frontend]
     NextJS -->|REST API| API[FastAPI Gateway]
-    API -->|HTTP/JSON (Base64)| ModelServer[MLflow PyFunc Model]
+    API -->|"HTTP/JSON (Base64)"| ModelServer[MLflow PyFunc Model]
     API -->|In-Memory| VectorDB[FAISS Index]
     
     subgraph "Model Server (Microservice)"
