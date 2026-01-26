@@ -56,6 +56,16 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="AI-Powered Tourism Analytics API", lifespan=lifespan)
 
+# Enable CORS for Next.js (localhost:3000)
+from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 @app.get("/")
 def health_check():
     return {"status": "ok", "version": "1.0.0"}

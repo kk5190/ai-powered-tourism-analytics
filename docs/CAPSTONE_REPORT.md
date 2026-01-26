@@ -80,8 +80,6 @@ I built a **Collaborative Filtering** system.
 ## 3. Improvements Summary
 To meet the requirement of "XYZ Pvt. Ltd.", I went beyond a notebook and delivered a production-grade system:
 *   **API**: I built a FastAPI service for real-time inference.
-*   **UI**: I created a Streamlit Dashboard for easy stakeholder demonstration.
+*   **UI**: I created a modern **Next.js** Dashboard for easy stakeholder demonstration.
 *   **MLOps**: I integrated MLflow for experiment tracking and model versioning.
 
----
-*Submitted by: Staff Machine Learning Engineer*

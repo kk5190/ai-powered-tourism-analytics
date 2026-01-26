@@ -1,90 +1,105 @@
-# AI-Powered Tourism Analytics & Heritage Preservation
+# Scalable AI-Powered Tourism Platform
 
-[![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/downloads/release/python-3100/)
-[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.16-orange.svg)](https://tensorflow.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.109-009688.svg)](https://fastapi.tiangolo.com)
-[![MLflow](https://img.shields.io/badge/MLflow-Managed-blue)](https://mlflow.org)
+[![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/)
+[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.16-orange.svg)](https://tensorflow.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Production-009688.svg)](https://fastapi.tiangolo.com/)
+[![MLflow](https://img.shields.io/badge/MLflow-Tracking%20%26%20Serving-blue)](https://mlflow.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-14-black)](https://nextjs.org/)
 
-## Overview
+## 1. System Overview
+This repository houses a **production-grade Machine Learning system** designed for high-throughput heritage classification and personalized tourism recommendations. 
 
-A scalable, enterprise-grade Machine Learning system designed to modernize the tourism industry. This project implements a **Decoupled Architecture** to solve two core problems:
-1.  **Heritage Preservation**: Automated classification of historical structures using Deep Learning (EfficientNetB0).
-2.  **Smart Tourism**: Personalized destination recommendations using Collaborative Filtering and Vector Search (FAISS).
+Moved beyond experimental notebooks, this platform uses a **Decoupled Microservices Architecture** to ensure fault isolation and independent scalability of compute-heavy inference workloads.
 
-This repository demonstrates the transition from experimental notebooks to a production-ready application with full **MLOps integration**.
+### Key Capabilities
+*   **Computer Vision**: `EfficientNetB0` based classifier for historical structures (Transfer Learning).
+*   **Recommender Engine**: Latency-optimized Item-Based Collaborative Filtering using **FAISS** vector search.
+*   **Observability**: End-to-end distributed tracing and experiment tracking via **MLflow**.
+*   **Resiliency**: Automated Data Quality Gates (TFDV-pattern) preventing training on corrupted datasets.
 
-## Key Features
+---
 
-*   **Microservices Architecture**: Separate services for API Gateway (FastAPI) and Model Inference (MLflow Serving).
-*   **Production-Ready MLOps**:
-    *   **Experiment Tracking**: Full lineage of parameters and metrics via MLflow.
-    *   **Model Registry**: Versioned model management.
-    *   **Distributed Tracing**: Granular latency monitoring for API spans.
-    *   **Data Gates**: Automated schema validation to prevent training on corrupted data.
-*   **Hardware Optimization**: Accelerated training on Apple Silicon (M1/M2) using `tensorflow-metal`.
-*   **Interactive UI**: User-friendly Streamlit dashboard for stakeholders.
+## 2. Architecture
+The system follows a standard Tiered Architecture pattern:
 
-## Architecture
+```mermaid
+graph TD
+    User[(User Interaction)] --> NextJS[Next.js Frontend]
+    NextJS -->|REST API| API[FastAPI Gateway]
+    API -->|gRPC/HTTP| ModelServer[MLflow Model Serving]
+    API -->|In-Memory| VectorDB[FAISS Index]
+```
 
-The system follows a modern data science project structure:
-
+### Directory Structure
 ```
 .
-├── .github/workflows/  # CI/CD Pipelines
-├── data/               # Data Lake (Raw & Processed)
-├── docs/               # Project Documentation & Capstone Reports
-├── mlruns/             # MLflow Tracking Store
-├── src/                # Source Code
-│   ├── api/            # API Service Layer
-│   ├── app.py          # Frontend Application
-│   ├── data/           # ETL & Data Loaders
-│   ├── models/         # Model Definitions (EfficientNet, Recommender)
-│   └── pipelines/      # ML Training Workflows
-├── Makefile            # Build Automation
-└── requirements.txt    # Production Dependencies
+├── src/                # Backend Source Code
+│   ├── api/            # FastAPI Gateway & Request Validation
+│   ├── models/         # Model Definitions (TF & Scikit-learn)
+│   ├── pipelines/      # ML Training Orchestration
+│   └── data/           # ETL & Data Loaders
+├── frontend/           # Next.js 14 Application (React Server Components)
+├── mlruns/             # MLflow Artifact Store
+├── docs/               # Architecture Decision Records (ADRs)
+└── Makefile            # Developer Productivity Tools
 ```
 
-## Quick Start
+---
 
-### 1. Installation
+## 3. Developer Guide
+
+### Prerequisites
+*   Python 3.10+
+*   Node.js 18+
+*   Docker (Optional for containerized deployment)
+
+### Setup
+We prioritize **Developer Experience (DevX)**. A single command sets up the entire environment.
 
 ```bash
 make install
 ```
 
-### 2. Training Models
-Train the models using the automated pipelines. Metadata is automatically logged to the local MLflow server.
+### Training Pipelines
+Pipelines are idempotent and logged automatically.
 
 ```bash
-# Train Computer Vision Model
+# Vision Model (Logs metrics + artifacts to MLflow)
 make train-vision
 
-# Train Recommender System (includes Data Validation)
+# Recommender System (Includes Pre-training Validation)
 make train-recommender
 ```
 
-### 3. Running the System
-The application runs as a distributed system across 3 components:
+### Local Development (Distributed)
+The system runs as three independent services locally to mimic production constraints.
 
-**Terminal 1: Model Server** (Inference Engine)
+**1. Model Inference Service** (Port 5001)
+*Hosts the EfficientNet model in a dedicated process.*
 ```bash
 make serve-model
 ```
 
-**Terminal 2: API Gateway** (Backend)
+**2. API Gateway** (Port 8000)
+*Handles business logic, routing, and response formatting.*
 ```bash
 make serve
 ```
 
-**Terminal 3: User Interface** (Frontend)
+**3. Frontend Experience** (Port 3000)
+*Next.js SPA Dashboard.*
 ```bash
 make ui
 ```
 
-## Documentation
-*   **Engineering Case Study**: [docs/ENGINEERING_WRITEUP.md](docs/ENGINEERING_WRITEUP.md)
-*   **Capstone Report**: [docs/AIML_CAPSTONE_SUBMISSION.md](docs/AIML_CAPSTONE_SUBMISSION.md)
-*   **API Documentation**: Available at `/docs` (Swagger UI) when the API is running.
+---
 
-## License
-MIT License
+## 4. Documentation & References
+*   **[Engineering Design Doc](docs/ENGINEERING_WRITEUP.md)**: Detailed breakdown of architectural choices, trade-offs, and scalability analysis.
+*   **[Capstone Submission](docs/AIML_CAPSTONE_SUBMISSION.md)**: Project report mapped to specific academic requirements.
+*   **API Specification**: `http://localhost:8000/docs` (Swagger/OpenAPI).
+
+---
+
+## 5. License
+Confidential & Proprietary. Created for AIML Capstone.

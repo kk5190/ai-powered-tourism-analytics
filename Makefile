@@ -22,7 +22,7 @@ serve-model:
 	mlflow models serve -m "models:/HeritageClassifier_EfficientNetB0/1" --port 5001 --no-conda
 
 ui:
-	streamlit run src/app.py
+	cd frontend && npm run dev
 
 test:
 	export PYTHONPATH=$PYTHONPATH:$$(pwd) && pytest tests/
