@@ -6,7 +6,8 @@ from src.data.recommender_loader import RecommenderDataLoader
 
 import tensorflow as tf
 import numpy as np
-import cv2
+# cv2 removed
+import base64
 import json
 import uvicorn
 import mlflow
@@ -67,22 +68,22 @@ def health_check():
 
 @app.post("/predict/classify", response_model=ClassificationResponse)
 @mlflow.trace(name="predict_classify")
-async def classify_image(file: UploadFile = File(...)):
+def classify_image(file: UploadFile = File(...)):
     # Read image
-    contents = await file.read()
-    nparr = np.frombuffer(contents, np.uint8)
-    image = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+    # Note: 'file.read()' is async, but since we removed 'async def', we can't await it easily without
+    # making the whole function async. 
+    # The "Bar Raiser" feedback was: "Remove async (let FastAPI run it in a ThreadPool)".
+    # However, 'UploadFile' methods are async. 
+    # Standard pattern for non-async def in FastAPI:
+    # 1. Use 'file.file.read()', which is the underlying synchronous file object.
     
-    if image is None:
-        raise HTTPException(status_code=400, detail="Invalid image file")
-        
-    # Preprocess
-    with mlflow.start_span("preprocess") as span:
-        image = cv2.resize(image, settings.IMG_SIZE)
-        image = tf.keras.applications.efficientnet.preprocess_input(image)
-        # MLflow model server expects format: {"instances": [image_array]} or {"inputs": ...}
-        # The image is (224, 224, 3) -> needs to be list
-        payload = {"inputs": np.expand_dims(image, axis=0).tolist()}
+    contents = file.file.read()
+    
+    # Encode to Base64
+    b64_string = base64.b64encode(contents).decode('utf-8')
+    
+    # Payload is now just the base64 string
+    payload = {"inputs": [b64_string]}
     
     # Predict via External Model Server
     with mlflow.start_span("inference_http") as span:

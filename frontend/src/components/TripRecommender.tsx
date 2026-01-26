@@ -5,18 +5,9 @@ import { Search, MapPin, Loader2, Star, Tag } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
-import { recommendPlaces } from "@/lib/api"
+import { recommendPlaces, Recommendation } from "@/lib/api"
 
 const POPULAR_PLACES = ["Monumen Nasional", "Candi Borobudur", "Kota Tua", "Candi Prambanan"]
-
-interface Recommendation {
-    Place_Name: string
-    City: string
-    Category: string
-    Rating: number
-    Price: number
-    Similarity: number
-}
 
 export function TripRecommender() {
     const [placeName, setPlaceName] = useState("")
@@ -33,8 +24,9 @@ export function TripRecommender() {
         try {
             const data = await recommendPlaces(placeName)
             setRecommendations(data.recommendations)
-        } catch (err: any) {
-            setError(err.message || "Failed to get recommendations.")
+        } catch (err) {
+            const message = err instanceof Error ? err.message : "Failed to get recommendations."
+            setError(message)
         } finally {
             setLoading(false)
         }

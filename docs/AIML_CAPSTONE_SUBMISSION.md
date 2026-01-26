@@ -114,7 +114,10 @@ I rejected a basic Matrix Factorization approach in favor of **Vector Similarity
 To meet the high standards of XYZ Pvt. Ltd., I upgraded the delivery from a notebook to a **Production System**:
 1.  **Decoupled Architecture**: Split the system into Microservices (API Gateway vs. Model Server) for fault isolation.
 2.  **Observability**: Implemented **MLflow Tracing** to monitor latency bottlenecks at a granular level.
-3.  **Modern UI**: Replaced the legacy prototype with a **Next.js 14 Dashboard** to provide a premium user experience.
+3.  **Robust Deployment**: Utilized **Custom PyFunc Wrappers** to bundle preprocessing logic and metadata with the model, preventing "Split Brain" deployment issues.
+4.  **Modern UI**: Replaced the legacy prototype with a **Next.js 14 Dashboard** to provide a premium user experience.
+5.  **Quality Assurance**: Implemented comprehensive **Unit Tests** with Mocking (`unittest.mock`) to verify API logic without heavy GPU dependencies.
+6.  **Containerization**: Full `docker-compose` orchestration for consistent deployment across environments.
 
 ---
 *Submitted by: Staff Machine Learning Engineer*

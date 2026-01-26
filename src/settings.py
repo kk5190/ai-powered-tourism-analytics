@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     PROCESSED_DATA_DIR: Path = DATA_DIR / "processed"
     MODELS_DIR: Path = ROOT_DIR / "models"
     
+    # Data sub-directories
+    VISION_DATA_DIR: Path = RAW_DATA_DIR / "vision"
+    RECOMMENDER_DATA_DIR: Path = RAW_DATA_DIR / "recommender"
+    
     # Model Paths
     VISION_MODEL_PATH: Path = MODELS_DIR / "heritage_classifier.h5"
     RECOMMENDER_MODEL_PATH: Path = MODELS_DIR / "tourism_recommender.pkl"

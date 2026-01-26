@@ -22,25 +22,51 @@ class HeritageModelWrapper(mlflow.pyfunc.PythonModel):
             
     def predict(self, context, model_input):
         """
-        model_input: dict with key "inputs" containing list of images or numpy array
+        model_input: dict with key "inputs" containing list of base64 encoded strings
         Returns: List of dictionaries with class_name and confidence
         """
-        # Handle different input formats from MLflow Serving
-        if isinstance(model_input, dict) and "inputs" in model_input:
-            images = np.array(model_input["inputs"])
-        elif isinstance(model_input, (list, np.ndarray)):
-            images = np.array(model_input)
-        else:
-            # Fallback for pandas DataFrame input which MLflow sometimes uses
-             images = model_input.values if hasattr(model_input, 'values') else model_input
+        import base64
 
-        # Preprocessing (Resize & EfficientNet Preprocess)
-        # Note: We assume input is already resized if coming from API, 
-        # but for robustness we could enforce it here if we accepted raw bytes.
-        # For now, we assume the API sends pre-sized arrays as per contract.
+        # Extract base64 strings
+        if isinstance(model_input, dict) and "inputs" in model_input:
+            inputs = model_input["inputs"]
+        elif isinstance(model_input, (list, np.ndarray)):
+            inputs = model_input
+        else:
+            inputs = model_input.values.flatten().tolist() if hasattr(model_input, 'values') else []
+            
+        processed_images = []
+        
+        for item in inputs:
+            # Decode Base64
+            # Handle potential Data URI scheme (e.g. data:image/jpeg;base64,...)
+            if isinstance(item, str):
+                if "," in item:
+                    item = item.split(",")[1]
+                img_bytes = base64.b64decode(item)
+                nparr = np.frombuffer(img_bytes, np.uint8)
+                image = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+            else:
+                # Assume it's already an array (backward compatibility or testing)
+                image = np.array(item)
+
+            if image is None:
+                continue
+
+            # Preprocessing (Resize & EfficientNet Preprocess)
+            # HARDCODED SIZE (224, 224) to ensure model compatibility 
+            # Ideally this comes from the artifact config, but efficientnet b0 is standard.
+            image = cv2.resize(image, (224, 224))
+            image = tf.keras.applications.efficientnet.preprocess_input(image)
+            processed_images.append(image)
+            
+        if not processed_images:
+            return []
+
+        images_batch = np.array(processed_images)
         
         # Inference
-        probs = self.model.predict(images)
+        probs = self.model.predict(images_batch)
         
         # Postprocessing
         results = []

@@ -4,13 +4,13 @@ import { useState } from "react"
 import { Upload, ImageIcon, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { classifyImage } from "@/lib/api"
+import { classifyImage, ClassificationResult } from "@/lib/api"
 import Image from "next/image"
 
 export function HeritageClassifier() {
     const [selectedImage, setSelectedImage] = useState<File | null>(null)
     const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-    const [result, setResult] = useState<{ predicted_class: string; confidence: number } | null>(null)
+    const [result, setResult] = useState<ClassificationResult | null>(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
 

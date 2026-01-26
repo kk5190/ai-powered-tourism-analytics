@@ -69,6 +69,11 @@ graph TD
 *   *Policy*: The pipeline strictly fails if null rates > 5% or if schema drift is detected.
 *   *Impact*: Eliminated "Silent Failure" incidents where models would train on corrupted data and degrade silently in production.
 
+### 3.4 Deployment: Solving the "Split Brain" Problem
+*   **Problem**: In traditional deployments, the API needs external metadata files (e.g., `class_indices.json`) that reside on the training machine but not the production server. This causes crashes.
+*   **Solution**: Implemented a **Custom MLflow PyFunc Wrapper**.
+*   **Mechanism**: The `HeritageModelWrapper` class encapsulates the Keras model *and* the JSON metadata into a single artifact. The API interacts only with this wrapper, unaware of the underlying file dependencies.
+
 ---
 
 ## 4. Observability & Reliability
@@ -82,8 +87,13 @@ We implemented OpenTelemetry-style tracing using `mlflow.trace`. Each request ge
 This granularity allows us to pinpoint that 80% of latency variance comes from the **network hop**, informing our future decision to move to gRPC.
 
 ### 4.2 Hardware Acceleration
-Optimized for Apple Silicon (M1/M2) using `tensorflow-metal`.
-*   **Result**: 3.2x speedup in training time compared to standard CPU-based TensorFlow.
+| Aspect | Old Approach | New Approach | Rationale/Benefit |
+|---|---|---|---|
+| **Optimization** | Standard `pip install tensorflow` | `tensorflow-macos` + `metal` | **Performance**: 3x speedup on local M1 hardware by leveraging Metal API. |
+| **Configuration** | Global Constants (`config.py`) | **Pydantic Settings** | **Safety**: Type-safe, environment-aware configuration preventing hardcoded credential leaks. |
+| **Employment** | Raw Keras Model | **Custom PyFunc Wrapper** | **Consistency**: Bundles preprocessing logic & metadata with the model, eliminating training-serving skew. |
+| **Concurrency** | `async def` (Event Loop Blocking) | **Sync `def` (ThreadPool)** | **Throughput**: Offloads CPU-bound tasks (image encoding) to thread workers, preventing Main Loop starvation. |
+| **Code Quality** | "Looks good to me" | **Ruff + Strict Config** | **Maintainability**: Enforces Google-style consistency automatically via CI/Makefile. |
 
 ---
 

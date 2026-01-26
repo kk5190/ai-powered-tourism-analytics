@@ -4,6 +4,7 @@
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.16-orange.svg)](https://tensorflow.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Production-009688.svg)](https://fastapi.tiangolo.com/)
 [![MLflow](https://img.shields.io/badge/MLflow-Tracking%20%26%20Serving-blue)](https://mlflow.org/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-Config-e83e8c.svg)](https://docs.pydantic.dev/)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black)](https://nextjs.org/)
 
 ## 1. System Overview
@@ -16,18 +17,32 @@ Moved beyond experimental notebooks, this platform uses a **Decoupled Microservi
 *   **Recommender Engine**: Latency-optimized Item-Based Collaborative Filtering using **FAISS** vector search.
 *   **Observability**: End-to-end distributed tracing and experiment tracking via **MLflow**.
 *   **Resiliency**: Automated Data Quality Gates (TFDV-pattern) preventing training on corrupted datasets.
+*   **Zero-Skew Deployment**: Custom `PyFunc` wrappers bundle code, metadata, and weights into self-contained artifacts, eliminating "training-serving skew".
+*   **Safe Configuration**: `pydantic-settings` based config management with environment variable overrides.
 
 ---
 
+## 🚀 Quick Start (One-Liner)
+```bash
+make install && make serve
+```
+*Runs the API, Frontend, and Model Server locally.*
+
 ## 2. Architecture
-The system follows a standard Tiered Architecture pattern:
+The system follows a standard Tiered Architecture pattern, fully orchestrated via `docker-compose`.
 
 ```mermaid
 graph TD
     User[(User Interaction)] --> NextJS[Next.js Frontend]
     NextJS -->|REST API| API[FastAPI Gateway]
-    API -->|gRPC/HTTP| ModelServer[MLflow Model Serving]
+    API -->|HTTP/JSON (Base64)| ModelServer[MLflow PyFunc Model]
     API -->|In-Memory| VectorDB[FAISS Index]
+    
+    subgraph "Model Server (Microservice)"
+        ModelServer -->|Decode Base64| Preprocess[EfficientNet Preprocessing]
+        Preprocess --> Inference[Keras Model]
+        Inference -->|Class Name| Response
+    end
 ```
 
 ### Directory Structure
