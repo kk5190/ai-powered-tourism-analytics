@@ -72,7 +72,11 @@ graph TD
 ### 3.4 Deployment: Solving the "Split Brain" Problem
 *   **Problem**: In traditional deployments, the API needs external metadata files (e.g., `class_indices.json`) that reside on the training machine but not the production server. This causes crashes.
 *   **Solution**: Implemented a **Custom MLflow PyFunc Wrapper**.
-*   **Mechanism**: The `HeritageModelWrapper` class encapsulates the Keras model *and* the JSON metadata into a single artifact. The API interacts only with this wrapper, unaware of the underlying file dependencies.
+*   **Mechanism**: The `HeritageModelWrapper` class encapsulates the Keras model, JSON metadata, **and preprocessing logic (resizing, decoding)** into a single artifact.
+*   **Impact**:
+    *   API becomes lightweight (no OpenCV/TensorFlow dependency).
+    *   Model Server handles all tensor operations.
+    *   Eliminates "Split Brain" where API and Model expect different input shapes.
 
 ---
 
@@ -89,7 +93,7 @@ This granularity allows us to pinpoint that 80% of latency variance comes from t
 ### 4.2 Hardware Acceleration
 | Aspect | Old Approach | New Approach | Rationale/Benefit |
 |---|---|---|---|
-| **Optimization** | Standard `pip install tensorflow` | `tensorflow-macos` + `metal` | **Performance**: 3x speedup on local M1 hardware by leveraging Metal API. |
+| **Optimization** | Standard `pip install tensorflow` | **Hybrid**: `tensorflow-macos` (Local M1) / `tensorflow` (Docker Linux) | **Performance**: optimal performance on both development (Mac) and production (Linux) environments. |
 | **Configuration** | Global Constants (`config.py`) | **Pydantic Settings** | **Safety**: Type-safe, environment-aware configuration preventing hardcoded credential leaks. |
 | **Employment** | Raw Keras Model | **Custom PyFunc Wrapper** | **Consistency**: Bundles preprocessing logic & metadata with the model, eliminating training-serving skew. |
 | **Concurrency** | `async def` (Event Loop Blocking) | **Sync `def` (ThreadPool)** | **Throughput**: Offloads CPU-bound tasks (image encoding) to thread workers, preventing Main Loop starvation. |

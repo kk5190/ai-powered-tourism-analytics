@@ -1,5 +1,6 @@
 install:
 	pip install -r requirements.txt
+	cd frontend && npm install
 
 lint:
 	ruff check .
@@ -16,12 +17,18 @@ train-recommender:
 	python -m src.pipelines.train_recommender
 
 serve:
+	docker compose up --build
+
+stop:
+	docker compose down
+
+serve-local-api:
 	uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
 
-serve-model:
-	mlflow models serve -m "models:/HeritageClassifier_EfficientNetB0/1" --port 5001 --no-conda
+serve-local-model:
+	mlflow models serve -m models/heritage_classifier --port 5001 --no-conda
 
-ui:
+serve-local-ui:
 	cd frontend && npm run dev
 
 test:

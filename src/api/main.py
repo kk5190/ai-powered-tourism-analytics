@@ -1,10 +1,9 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from src.api.schemas import RecommendationRequest, RecommendationResponse, ClassificationResponse
-from src.models.heritage_classifier import HeritageClassifier
 from src.models.tourism_recommender import TourismRecommender
 from src.data.recommender_loader import RecommenderDataLoader
 
-import tensorflow as tf
+# tensorflow import removed
 import numpy as np
 # cv2 removed
 import base64
@@ -82,20 +81,24 @@ def classify_image(file: UploadFile = File(...)):
     # Encode to Base64
     b64_string = base64.b64encode(contents).decode('utf-8')
     
-    # Payload is now just the base64 string
-    payload = {"inputs": [b64_string]}
+    # Payload for MLflow PyFunc (pandas-split or records)
+    # We use dataframe_records which maps nicely to the DataFrame input in our wrapper
+    payload = {"dataframe_records": [{"inputs": b64_string}]}
     
     # Predict via External Model Server
+    print(f"DEBUG: Sending payload to {settings.MODEL_SERVING_URL}. B64 len: {len(b64_string)}")
     with mlflow.start_span("inference_http") as span:
         try:
             response = requests.post(settings.MODEL_SERVING_URL, json=payload)
             response.raise_for_status()
-            # PyFunc returns: [{"predicted_class": "Temple", "confidence": 0.99, ...}]
+            
+            # PyFunc returns: {"predictions": [{"predicted_class": "0", "confidence": 0.99}]}
             results = response.json() 
-            # MLflow serving might wrap it in 'predictions' depending on version/format
+            
             if 'predictions' in results:
                 preds = results['predictions']
             else:
+                # Fallback
                 preds = results
                 
             first_pred = preds[0]
@@ -106,7 +109,10 @@ def classify_image(file: UploadFile = File(...)):
             confidence = first_pred.get('confidence', 0.0)
 
         except requests.exceptions.RequestException as e:
-             raise HTTPException(status_code=503, detail=f"Model Serving unavailable: {e}")
+             detail = f"Model Serving unavailable: {e}"
+             if hasattr(e, 'response') and e.response is not None:
+                 detail += f" | MLflow Error: {e.response.text}"
+             raise HTTPException(status_code=503, detail=detail)
     
     return {
         "predicted_class": predicted_class,

@@ -1,0 +1,21 @@
+flavors:
+  python_function:
+    artifacts:
+      keras_model:
+        path: artifacts/heritage_classifier.h5
+        uri: /Users/krishna/workspace/ai-powered-tourism-analytics/models/heritage_classifier.h5
+    cloudpickle_version: 3.1.2
+    code: null
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.pyfunc.model
+    python_model: python_model.pkl
+    python_version: 3.10.14
+    streamable: false
+mlflow_version: 3.8.1
+model_id: null
+model_size_bytes: 32803936
+model_uuid: 101fef19f52a4a34a71ea62c5dd1e99a
+prompts: null
+utc_time_created: '2026-01-26 08:20:27.161077'

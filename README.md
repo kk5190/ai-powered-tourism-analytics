@@ -23,10 +23,20 @@ Moved beyond experimental notebooks, this platform uses a **Decoupled Microservi
 ---
 
 ## 🚀 Quick Start (One-Liner)
+
+### 1. Build and Start Services
 ```bash
-make install && make serve
+make serve
 ```
-*Runs the API, Frontend, and Model Server locally.*
+*   Builds the **FastAPI** (Python 3.10) backend.
+*   Builds the **Next.js** (Node 20) frontend.
+*   Starts **MLflow Model Server** (Port 5001).
+*   Starts **MLflow UI** (Port 5005).
+
+### 2. Access the Application
+*   **Frontend**: [http://localhost:3000](http://localhost:3000)
+*   **API Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
+*   **MLflow UI**: [http://localhost:5005](http://localhost:5005)
 
 ## 2. Architecture
 The system follows a standard Tiered Architecture pattern, fully orchestrated via `docker-compose`.
@@ -39,8 +49,8 @@ graph TD
     API -->|In-Memory| VectorDB[FAISS Index]
     
     subgraph "Model Server (Microservice)"
-        ModelServer -->|Decode Base64| Preprocess[EfficientNet Preprocessing]
-        Preprocess --> Inference[Keras Model]
+        ModelServer -->|Decode Base64 & Resize| Preprocess[HeritageModelWrapper]
+        Preprocess --> Inference[EfficientNetB0]
         Inference -->|Class Name| Response
     end
 ```
@@ -117,4 +127,4 @@ make ui
 ---
 
 ## 5. License
-Confidential & Proprietary. Created for AIML Capstone.
+MIT License. Free for academic and commercial use.
