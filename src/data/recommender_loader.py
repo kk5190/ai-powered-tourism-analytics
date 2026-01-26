@@ -1,11 +1,11 @@
 import pandas as pd
 import numpy as np
 from pathlib import Path
-from src.config import RECOMMENDER_DATA_DIR
+from src.settings import settings
 from src.data.mock_generator import MockDataGenerator
 
 class RecommenderDataLoader:
-    def __init__(self, data_dir: Path = RECOMMENDER_DATA_DIR):
+    def __init__(self, data_dir: Path = settings.RECOMMENDER_DATA_DIR):
         self.data_dir = data_dir
         
         # Check if data exists
